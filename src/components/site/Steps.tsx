@@ -211,7 +211,7 @@ export function Steps() {
       id="steps"
       ref={ref}
       data-theme="cream"
-      className="relative bg-[#F8F5EF] py-16 md:py-24 overflow-hidden"
+      className="relative bg-[#F8F5EF] pt-8 pb-16 md:pt-12 md:pb-24 overflow-hidden"
     >
       <div className="mx-auto max-w-7xl px-5 md:px-8">
         {/* Section Header */}
