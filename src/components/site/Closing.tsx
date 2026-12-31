@@ -1,13 +1,20 @@
 import { useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { useGsap, useMagnetic, EASE } from "@/lib/motion";
+<<<<<<< HEAD
 import { contactFormSchema, DEFAULT_CONTACT_RECIPIENT } from "@/lib/contact-schema";
 import { submitContactInquiry } from "@/lib/contact";
+=======
+>>>>>>> 1daf3ecd8679a1f84cbd938a6a5a86eaf6a00411
 import { Eyebrow } from "./Split";
 import { NAV, scrollToId } from "./Shell";
 import logoWhite from "@/assets/logo/nirmaan-logo-white.png";
 import contactShadedArt from "@/assets/contact-shaded-art.jpg";
 import {
+<<<<<<< HEAD
+=======
+  ArrowUpRight,
+>>>>>>> 1daf3ecd8679a1f84cbd938a6a5a86eaf6a00411
   CheckCircle2,
   Clock,
   ShieldCheck,
@@ -21,12 +28,18 @@ import {
   MapPin,
   Phone,
   Mail,
+<<<<<<< HEAD
   Loader2,
+=======
+  Copy,
+  ExternalLink,
+>>>>>>> 1daf3ecd8679a1f84cbd938a6a5a86eaf6a00411
 } from "lucide-react";
 
 interface FormErrors {
   name?: string;
   email?: string;
+<<<<<<< HEAD
   phone?: string;
   message?: string;
 }
@@ -43,6 +56,37 @@ export function Contact() {
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [sent, setSent] = useState(false);
+=======
+  projectType?: string;
+  message?: string;
+}
+
+const DISPOSABLE_EMAIL_DOMAINS = [
+  "mailinator.com",
+  "tempmail.com",
+  "guerrillamail.com",
+  "10minutemail.com",
+  "trashmail.com",
+  "sharklasers.com",
+  "dispostable.com",
+  "getairmail.com",
+  "yopmail.com",
+  "throwawaymail.com",
+];
+
+export function Contact() {
+  const ref = useRef<HTMLElement>(null);
+  const formLoadTime = useRef(Date.now());
+  const [formData, setFormData] = useState({
+    name: "",
+    email: "",
+    projectType: "",
+    message: "",
+  });
+  const [errors, setErrors] = useState<FormErrors>({});
+  const [sent, setSent] = useState(false);
+  const [copied, setCopied] = useState(false);
+>>>>>>> 1daf3ecd8679a1f84cbd938a6a5a86eaf6a00411
   const [honeypot, setHoneypot] = useState("");
   const [lastSubmitTime, setLastSubmitTime] = useState(0);
 
@@ -67,6 +111,7 @@ export function Contact() {
   });
 
   const validate = () => {
+<<<<<<< HEAD
     const parsed = contactFormSchema.safeParse({
       ...formData,
       honeypot,
@@ -98,15 +143,74 @@ export function Contact() {
       setSent(true);
       return;
     }
+=======
+    const errs: FormErrors = {};
+    if (!formData.name.trim()) errs.name = "Please enter your name";
+    if (!formData.email.trim()) {
+      errs.email = "Please enter your email address";
+    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) {
+      errs.email = "Please enter a valid email address";
+    } else {
+      const domain = formData.email.split("@")[1]?.toLowerCase();
+      if (domain && DISPOSABLE_EMAIL_DOMAINS.includes(domain)) {
+        errs.email = "Please provide a valid business or personal email address";
+      }
+    }
+
+    if (!formData.projectType.trim()) {
+      errs.projectType = "Please specify your project type or engagement";
+    }
+
+    if (!formData.message.trim()) {
+      errs.message = "Please describe your project or challenge";
+    } else if (formData.message.trim().length < 8) {
+      errs.message = "Please provide at least 8 characters describing your inquiry";
+    }
+
+    setErrors(errs);
+    return Object.keys(errs).length === 0;
+  };
+
+  const subjectText = formData.projectType.trim()
+    ? `Project Inquiry: ${formData.projectType.trim()} from ${formData.name.trim()}`
+    : `Project Inquiry from ${formData.name.trim()}`;
+
+  const bodyText = `Name: ${formData.name.trim()}
+Email: ${formData.email.trim()}
+${formData.projectType.trim() ? `Project Type: ${formData.projectType.trim()}\n` : ""}
+Project Scope:
+${formData.message.trim()}`;
+
+  const mailtoUrl = `mailto:contact.nirmaaninnovations@gmail.com?subject=${encodeURIComponent(
+    subjectText,
+  )}&body=${encodeURIComponent(bodyText)}`;
+
+  const gmailUrl = `https://mail.google.com/mail/?view=cm&fs=1&to=contact.nirmaaninnovations@gmail.com&su=${encodeURIComponent(
+    subjectText,
+  )}&body=${encodeURIComponent(bodyText)}`;
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    // Anti-bot honeypot: silently drop automated bots that fill hidden fields
+    if (honeypot.trim()) return;
+>>>>>>> 1daf3ecd8679a1f84cbd938a6a5a86eaf6a00411
 
     // Rate limiting cooldown: require at least 3 seconds between repeated submissions
     const now = Date.now();
     if (now - lastSubmitTime < 3000) {
+<<<<<<< HEAD
       setSubmitError("Please wait a moment before sending another inquiry.");
+=======
+      setErrors((prev) => ({
+        ...prev,
+        message: "Please wait a moment before sending another inquiry.",
+      }));
+>>>>>>> 1daf3ecd8679a1f84cbd938a6a5a86eaf6a00411
       return;
     }
 
     if (!validate()) return;
+<<<<<<< HEAD
 
     setSubmitting(true);
     try {
@@ -136,6 +240,25 @@ export function Contact() {
       );
     } finally {
       setSubmitting(false);
+=======
+    setLastSubmitTime(now);
+    setSent(true);
+
+    // Immediately redirect to user's email client addressed to contact.nirmaaninnovations@gmail.com
+    window.location.href = mailtoUrl;
+  };
+
+  const handleCopyDetails = async () => {
+    const text = `To: contact.nirmaaninnovations@gmail.com\nSubject: ${subjectText}\n\n${bodyText}`;
+    try {
+      if (typeof navigator !== "undefined" && navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(text);
+        setCopied(true);
+        setTimeout(() => setCopied(false), 2500);
+      }
+    } catch {
+      // fallback
+>>>>>>> 1daf3ecd8679a1f84cbd938a6a5a86eaf6a00411
     }
   };
 
@@ -260,13 +383,20 @@ export function Contact() {
               aria-hidden="true"
             />
 
+<<<<<<< HEAD
             {/* Full Name Input */}
+=======
+            {/* Name Input */}
+>>>>>>> 1daf3ecd8679a1f84cbd938a6a5a86eaf6a00411
             <div className="ct-field-item group relative">
               <input
                 id="name"
                 name="name"
                 type="text"
+<<<<<<< HEAD
                 autoComplete="name"
+=======
+>>>>>>> 1daf3ecd8679a1f84cbd938a6a5a86eaf6a00411
                 required
                 placeholder=" "
                 value={formData.name}
@@ -280,7 +410,11 @@ export function Contact() {
                 htmlFor="name"
                 className="pointer-events-none absolute left-0 top-6 text-sm md:text-base text-muted-foreground transition-all duration-500 ease-out peer-focus:top-0 peer-focus:text-xs peer-focus:text-[#071B2F] peer-focus:font-semibold peer-[:not(:placeholder-shown)]:top-0 peer-[:not(:placeholder-shown)]:text-xs peer-[:not(:placeholder-shown)]:font-semibold"
               >
+<<<<<<< HEAD
                 Full Name *
+=======
+                Your Name *
+>>>>>>> 1daf3ecd8679a1f84cbd938a6a5a86eaf6a00411
               </label>
               <span
                 aria-hidden
@@ -294,13 +428,20 @@ export function Contact() {
               )}
             </div>
 
+<<<<<<< HEAD
             {/* Email Address Input */}
+=======
+            {/* Email Input */}
+>>>>>>> 1daf3ecd8679a1f84cbd938a6a5a86eaf6a00411
             <div className="ct-field-item group relative">
               <input
                 id="email"
                 name="email"
                 type="email"
+<<<<<<< HEAD
                 autoComplete="email"
+=======
+>>>>>>> 1daf3ecd8679a1f84cbd938a6a5a86eaf6a00411
                 required
                 placeholder=" "
                 value={formData.email}
@@ -314,7 +455,11 @@ export function Contact() {
                 htmlFor="email"
                 className="pointer-events-none absolute left-0 top-6 text-sm md:text-base text-muted-foreground transition-all duration-500 ease-out peer-focus:top-0 peer-focus:text-xs peer-focus:text-[#071B2F] peer-focus:font-semibold peer-[:not(:placeholder-shown)]:top-0 peer-[:not(:placeholder-shown)]:text-xs peer-[:not(:placeholder-shown)]:font-semibold"
               >
+<<<<<<< HEAD
                 Email Address *
+=======
+                Work Email Address *
+>>>>>>> 1daf3ecd8679a1f84cbd938a6a5a86eaf6a00411
               </label>
               <span
                 aria-hidden
@@ -328,6 +473,7 @@ export function Contact() {
               )}
             </div>
 
+<<<<<<< HEAD
             {/* Phone Number Input */}
             <div className="ct-field-item group relative">
               <input
@@ -341,28 +487,60 @@ export function Contact() {
                 onChange={(e) => {
                   setFormData({ ...formData, phone: e.target.value });
                   if (errors.phone) setErrors({ ...errors, phone: "" });
+=======
+            {/* Project Type / Engagement Input */}
+            <div className="ct-field-item group relative">
+              <input
+                id="projectType"
+                name="projectType"
+                type="text"
+                required
+                placeholder=" "
+                value={formData.projectType}
+                onChange={(e) => {
+                  setFormData({ ...formData, projectType: e.target.value });
+                  if (errors.projectType) setErrors({ ...errors, projectType: "" });
+>>>>>>> 1daf3ecd8679a1f84cbd938a6a5a86eaf6a00411
                 }}
                 className="peer w-full rounded-none border-0 border-b border-border bg-transparent pb-3 pt-6 text-base md:text-lg text-[#071B2F] outline-none transition-colors duration-500 focus:border-[#F7941D]"
               />
               <label
+<<<<<<< HEAD
                 htmlFor="phone"
                 className="pointer-events-none absolute left-0 top-6 text-sm md:text-base text-muted-foreground transition-all duration-500 ease-out peer-focus:top-0 peer-focus:text-xs peer-focus:text-[#071B2F] peer-focus:font-semibold peer-[:not(:placeholder-shown)]:top-0 peer-[:not(:placeholder-shown)]:text-xs peer-[:not(:placeholder-shown)]:font-semibold"
               >
                 Phone Number *
+=======
+                htmlFor="projectType"
+                className="pointer-events-none absolute left-0 top-6 text-sm md:text-base text-muted-foreground transition-all duration-500 ease-out peer-focus:top-0 peer-focus:text-xs peer-focus:text-[#071B2F] peer-focus:font-semibold peer-[:not(:placeholder-shown)]:top-0 peer-[:not(:placeholder-shown)]:text-xs peer-[:not(:placeholder-shown)]:font-semibold"
+              >
+                Project Type / Engagement *
+>>>>>>> 1daf3ecd8679a1f84cbd938a6a5a86eaf6a00411
               </label>
               <span
                 aria-hidden
                 className="absolute bottom-0 left-0 h-[2px] w-full origin-left scale-x-0 bg-[#F7941D] transition-transform duration-500 ease-out peer-focus:scale-x-100"
               />
+<<<<<<< HEAD
               {errors.phone && (
                 <p className="mt-1 text-xs text-rose-500 flex items-center gap-1 font-medium">
                   <AlertCircle className="size-3" />
                   {errors.phone}
+=======
+              {errors.projectType && (
+                <p className="mt-1 text-xs text-rose-500 flex items-center gap-1 font-medium">
+                  <AlertCircle className="size-3" />
+                  {errors.projectType}
+>>>>>>> 1daf3ecd8679a1f84cbd938a6a5a86eaf6a00411
                 </p>
               )}
             </div>
 
+<<<<<<< HEAD
             {/* Project Description Area */}
+=======
+            {/* Message Area */}
+>>>>>>> 1daf3ecd8679a1f84cbd938a6a5a86eaf6a00411
             <div className="ct-field-item group relative">
               <textarea
                 id="message"
@@ -381,7 +559,11 @@ export function Contact() {
                 htmlFor="message"
                 className="pointer-events-none absolute left-0 top-6 text-sm md:text-base text-muted-foreground transition-all duration-500 ease-out peer-focus:top-0 peer-focus:text-xs peer-focus:text-[#071B2F] peer-focus:font-semibold peer-[:not(:placeholder-shown)]:top-0 peer-[:not(:placeholder-shown)]:text-xs peer-[:not(:placeholder-shown)]:font-semibold"
               >
+<<<<<<< HEAD
                 Project Description *
+=======
+                Tell us about what you want to build *
+>>>>>>> 1daf3ecd8679a1f84cbd938a6a5a86eaf6a00411
               </label>
               <span
                 aria-hidden
@@ -396,6 +578,7 @@ export function Contact() {
             </div>
 
             {/* Animated Submit Button (Magnetic, Fill-Sweep Hover) */}
+<<<<<<< HEAD
             <div className="pt-4 mt-auto space-y-3">
               {submitError && (
                 <div
@@ -428,12 +611,30 @@ export function Contact() {
                       <ArrowRight className="size-4" />
                     </>
                   )}
+=======
+            <div className="pt-4 mt-auto">
+              <button
+                type="submit"
+                data-cursor
+                data-magnetic
+                className="ct-submit btn-magnetic relative overflow-hidden group inline-flex items-center gap-3 rounded-full bg-[#071B2F] px-8 py-4 font-semibold text-white shadow-xl transition-transform duration-300 hover:scale-[1.02] text-sm sm:text-base"
+              >
+                {/* Fill-sweep hover background */}
+                <span className="absolute inset-0 bg-[#F7941D] translate-y-full group-hover:translate-y-0 transition-transform duration-500 ease-out" />
+                <span className="relative z-10 flex items-center gap-2">
+                  <span>Send Message</span>
+                  <ArrowRight className="size-4" />
+>>>>>>> 1daf3ecd8679a1f84cbd938a6a5a86eaf6a00411
                 </span>
               </button>
             </div>
           </form>
 
+<<<<<<< HEAD
           {/* Success State */}
+=======
+          {/* Success / Redirect State */}
+>>>>>>> 1daf3ecd8679a1f84cbd938a6a5a86eaf6a00411
           <div
             role="status"
             aria-live="polite"
@@ -447,6 +648,7 @@ export function Contact() {
                   <CheckCircle2 className="size-7 sm:size-8" />
                 </div>
                 <h3 className="mt-4 sm:mt-5 font-display text-2xl sm:text-3xl font-extrabold text-[#071B2F]">
+<<<<<<< HEAD
                   Inquiry Sent!
                 </h3>
                 <p className="mt-2 text-xs sm:text-sm text-slate-600 leading-relaxed">
@@ -475,21 +677,82 @@ export function Contact() {
                 </div>
 
                 <div className="mt-6">
+=======
+                  Redirecting to Email...
+                </h3>
+                <p className="mt-2 text-xs sm:text-sm text-slate-600 leading-relaxed">
+                  Your project inquiry has been prepared for{" "}
+                  <span className="font-semibold text-[#071B2F]">contact.nirmaaninnovations@gmail.com</span>.
+                  Your email client should open automatically.
+                </p>
+
+                <div className="mt-5 w-full space-y-2.5">
+                  <a
+                    href={gmailUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#071B2F] px-4 py-3 text-xs sm:text-sm font-semibold text-white shadow-md transition-all duration-300 hover:bg-[#F7941D] hover:scale-[1.01]"
+                  >
+                    <Mail className="size-4" />
+                    <span>Open in Gmail (Web)</span>
+                    <ExternalLink className="size-3.5 opacity-75" />
+                  </a>
+
+                  <a
+                    href={mailtoUrl}
+                    className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-[#071B2F]/20 bg-white px-4 py-2.5 text-xs sm:text-sm font-medium text-[#071B2F] shadow-xs transition-all duration-300 hover:border-[#F7941D] hover:text-[#F7941D]"
+                  >
+                    <ArrowUpRight className="size-4" />
+                    <span>Open in Default Mail App</span>
+                  </a>
+
+                  <button
+                    type="button"
+                    onClick={handleCopyDetails}
+                    className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-dashed border-[#071B2F]/25 bg-slate-50/80 px-4 py-2.5 text-xs font-mono font-medium text-slate-700 hover:bg-white hover:border-[#071B2F]/40 transition-colors"
+                  >
+                    {copied ? (
+                      <>
+                        <Check className="size-3.5 text-emerald-600" />
+                        <span className="text-emerald-700 font-semibold">Message Copied to Clipboard!</span>
+                      </>
+                    ) : (
+                      <>
+                        <Copy className="size-3.5 text-slate-500" />
+                        <span>Copy Message Details</span>
+                      </>
+                    )}
+                  </button>
+                </div>
+
+                <div className="mt-5">
+>>>>>>> 1daf3ecd8679a1f84cbd938a6a5a86eaf6a00411
                   <button
                     type="button"
                     onClick={() => {
                       setSent(false);
+<<<<<<< HEAD
                       setSubmitError(null);
                       setFormData({
                         name: "",
                         email: "",
                         phone: "",
+=======
+                      setFormData({
+                        name: "",
+                        email: "",
+                        projectType: "",
+>>>>>>> 1daf3ecd8679a1f84cbd938a6a5a86eaf6a00411
                         message: "",
                       });
                     }}
                     className="link-u text-xs font-mono font-bold uppercase tracking-wider text-muted-foreground hover:text-[#071B2F]"
                   >
+<<<<<<< HEAD
                     ← Submit Another Inquiry
+=======
+                    ← Edit or Submit Another Inquiry
+>>>>>>> 1daf3ecd8679a1f84cbd938a6a5a86eaf6a00411
                   </button>
                 </div>
               </div>
