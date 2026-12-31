@@ -18,10 +18,9 @@ async function getServerEntry(): Promise<ServerEntry> {
   return serverEntryPromise;
 }
 
-// h3 swallows in-handler throws into a normal 500 Response with body
-// {"unhandled":true,"message":"HTTPError"} — try/catch alone never fires for those.
 async function normalizeCatastrophicSsrResponse(response: Response): Promise<Response> {
   if (response.status < 500) return response;
+
   const contentType = response.headers.get("content-type") ?? "";
   if (!contentType.includes("application/json")) return response;
 
@@ -29,6 +28,7 @@ async function normalizeCatastrophicSsrResponse(response: Response): Promise<Res
   if (!isH3SwallowedErrorBody(body)) return response;
 
   console.error(consumeLastCapturedError() ?? new Error(`h3 swallowed SSR error: ${body}`));
+
   return new Response(renderErrorPage(), {
     status: 500,
     headers: { "content-type": "text/html; charset=utf-8" },
@@ -49,16 +49,34 @@ const SECURITY_HEADERS: Record<string, string> = {
   "X-Frame-Options": "SAMEORIGIN",
   "X-Content-Type-Options": "nosniff",
   "Referrer-Policy": "strict-origin-when-cross-origin",
-  "Permissions-Policy": "camera=(), microphone=(), geolocation=(), browsing-topics=()",
-  "Content-Security-Policy":
-    "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://www.googletagmanager.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: https: blob:; connect-src 'self' https://www.google-analytics.com https://analytics.google.com https://www.googletagmanager.com https:; frame-ancestors 'self'; base-uri 'self'; form-action 'self';",
+  "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
 };
 
 function applySecurityHeaders(response: Response): Response {
   const headers = new Headers(response.headers);
+
+  // Read and remove the internal nonce header before sending the response.
+  const nonce = headers.get("x-internal-csp-nonce");
+  headers.delete("x-internal-csp-nonce");
+
   for (const [key, value] of Object.entries(SECURITY_HEADERS)) {
     headers.set(key, value);
   }
+
+  const validNonce = nonce && /^[A-Za-z0-9+/]+={0,2}$/.test(nonce) ? nonce : undefined;
+
+  const scriptPolicy = validNonce
+    ? `'self' 'nonce-${validNonce}' https://www.googletagmanager.com`
+    : "'self' https://www.googletagmanager.com";
+
+  headers.set(
+    "Content-Security-Policy",
+    `default-src 'self'; script-src ${scriptPolicy}; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: https: blob:; connect-src 'self' https://www.google-analytics.com https://analytics.google.com https://www.googletagmanager.com https:; frame-ancestors 'self'; base-uri 'self'; form-action 'self';`,
+  );
+
+  // The stricter script policy is now enforced, not just reported.
+  headers.delete("Content-Security-Policy-Report-Only");
+
   return new Response(response.body, {
     status: response.status,
     statusText: response.statusText,
@@ -72,13 +90,16 @@ export default {
       const handler = await getServerEntry();
       const response = await handler.fetch(request, env, ctx);
       const normalized = await normalizeCatastrophicSsrResponse(response);
+
       return applySecurityHeaders(normalized);
     } catch (error) {
       console.error(error);
+
       const errResponse = new Response(renderErrorPage(), {
         status: 500,
         headers: { "content-type": "text/html; charset=utf-8" },
       });
+
       return applySecurityHeaders(errResponse);
     }
   },

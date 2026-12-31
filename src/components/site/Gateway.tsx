@@ -1,7 +1,6 @@
 import { useState, useRef, useEffect } from "react";
 import {
   HeartPulse,
-  MessageSquare,
   Globe,
   Code2,
   Zap,
@@ -31,6 +30,9 @@ interface CapabilityNode {
   // Canvas coordinates (% of container)
   x: number;
   y: number;
+  // Position on the mobile tree stage (% of container)
+  mobileX: number;
+  mobileY: number;
   zDepth: number; // translateZ in px
   // SVG coordinates on 1000x700 viewBox
   svgEnd: [number, number];
@@ -40,7 +42,7 @@ interface CapabilityNode {
 }
 
 const CAPABILITY_NODES: CapabilityNode[] = [
-  // 1. Website Development (Top-Left)
+  // 1. Website Development (Left, upper)
   {
     id: "web",
     num: "01",
@@ -52,90 +54,37 @@ const CAPABILITY_NODES: CapabilityNode[] = [
     tags: "Web Design · E-commerce · Shopify",
     cta: "Digital Experiences →",
     icon: Globe,
-    x: 23,
-    y: 30,
+    x: 20,
+    y: 31,
+    mobileX: 17,
+    mobileY: 34.8,
     zDepth: 18,
-    svgEnd: [330, 260],
-    svgPath: "M 500 350 L 330 260",
+    svgEnd: [302, 262],
+    svgPath: "M 500 350 L 302 262",
     href: "services",
   },
-  // 2. Nirmaan Gateway (Top-Center)
+  // 2. App Development (Left, lower)
   {
-    id: "gateway",
-    num: "",
-    title: "Nirmaan Gateway",
-    shortLabel: "Gateway",
-    category: "product",
-    categoryLabel: "OUR PRODUCT",
-    subtitle: "Intelligent Business Communication",
-    tags: "Business Messaging · API Integration",
-    cta: "Explore Product →",
-    icon: MessageSquare,
-    x: 50,
-    y: 17,
-    zDepth: 20,
-    svgEnd: [500, 185],
-    svgPath: "M 500 350 L 500 185",
-    href: "products",
-  },
-  // 3. RaktMap (Top-Right)
-  {
-    id: "raktmap",
-    num: "",
-    title: "RaktMap",
-    shortLabel: "RaktMap",
-    category: "product",
-    categoryLabel: "OUR PRODUCT",
-    subtitle: "Real-Time Blood Donor Coordination",
-    tags: "Emergency Response · Live Donor Tracking",
-    cta: "Explore Product →",
-    icon: HeartPulse,
-    x: 74,
-    y: 27,
-    zDepth: 18,
-    svgEnd: [650, 250],
-    svgPath: "M 500 350 L 650 250",
-    href: "raktmap",
-  },
-  // 4. Custom Digital Solutions (Right-Center)
-  {
-    id: "custom",
-    num: "05",
-    title: "Custom Digital Solutions",
-    shortLabel: "Custom",
+    id: "app",
+    num: "02",
+    title: "App Development",
+    shortLabel: "App Dev",
     category: "service",
     categoryLabel: "CORE SERVICE",
-    subtitle: "Technology Built Around Your Needs",
-    tags: "KOT Systems · Business Tools · Custom Platforms",
-    cta: "Tailored Innovation →",
-    icon: Layers,
-    x: 83.5,
-    y: 50,
+    subtitle: "High-Performance Mobile Apps",
+    tags: "iOS & Android · React Native · Flutter",
+    cta: "Mobile Solutions →",
+    icon: Smartphone,
+    x: 20,
+    y: 69,
+    mobileX: 17,
+    mobileY: 65.2,
     zDepth: 18,
-    svgEnd: [720, 350],
-    svgPath: "M 500 350 L 720 350",
+    svgEnd: [302, 438],
+    svgPath: "M 500 350 L 302 438",
     href: "services",
   },
-  // 5. WhatsApp Automation (Bottom-Right)
-  {
-    id: "whatsapp",
-    num: "04",
-    title: "WhatsApp Automation & API Integration",
-    shortLabel: "WhatsApp",
-    category: "service",
-    categoryLabel: "CORE SERVICE",
-    subtitle: "Connected Business Workflows",
-    tags: "WhatsApp Business API · Workflow Automation · Integrations",
-    cta: "Smart Automation →",
-    icon: Zap,
-    x: 74,
-    y: 73,
-    zDepth: 16,
-    svgEnd: [650, 450],
-    svgPath: "M 500 350 L 650 450",
-    href: "services",
-  },
-  // 6. Digital Marketing (Bottom-Center)
+  // 3. Digital Marketing (Bottom)
   {
     id: "marketing",
     num: "03",
@@ -149,31 +98,79 @@ const CAPABILITY_NODES: CapabilityNode[] = [
     icon: Megaphone,
     x: 50,
     y: 83,
+    mobileX: 50,
+    mobileY: 84.3,
     zDepth: 18,
     svgEnd: [500, 515],
     svgPath: "M 500 350 L 500 515",
     href: "services",
   },
-  // 7. App Development (Bottom-Left)
+  // 4. WhatsApp Automation (Right, lower)
   {
-    id: "app",
-    num: "02",
-    title: "App Development",
-    shortLabel: "App Dev",
+    id: "whatsapp",
+    num: "04",
+    title: "WhatsApp Automation & API Integration",
+    shortLabel: "WhatsApp",
     category: "service",
     categoryLabel: "CORE SERVICE",
-    subtitle: "High-Performance Mobile Apps",
-    tags: "iOS & Android · React Native · Flutter",
-    cta: "Mobile Solutions →",
-    icon: Smartphone,
-    x: 23,
-    y: 70,
+    subtitle: "Connected Business Workflows",
+    tags: "WhatsApp Business API · Workflow Automation · Integrations",
+    cta: "Smart Automation →",
+    icon: Zap,
+    x: 80,
+    y: 69,
+    mobileX: 83,
+    mobileY: 65.2,
     zDepth: 18,
-    svgEnd: [330, 440],
-    svgPath: "M 500 350 L 330 440",
+    svgEnd: [698, 438],
+    svgPath: "M 500 350 L 698 438",
     href: "services",
   },
+  // 5. Custom Digital Solutions (Right, upper)
+  {
+    id: "custom",
+    num: "05",
+    title: "Custom Digital Solutions",
+    shortLabel: "Custom",
+    category: "service",
+    categoryLabel: "CORE SERVICE",
+    subtitle: "Technology Built Around Your Needs",
+    tags: "KOT Systems · Business Tools · Custom Platforms",
+    cta: "Tailored Innovation →",
+    icon: Layers,
+    x: 80,
+    y: 31,
+    mobileX: 83,
+    mobileY: 34.8,
+    zDepth: 18,
+    svgEnd: [698, 262],
+    svgPath: "M 500 350 L 698 262",
+    href: "services",
+  },
+  // 6. RaktMap (Top)
+  {
+    id: "raktmap",
+    num: "",
+    title: "RaktMap",
+    shortLabel: "RaktMap",
+    category: "product",
+    categoryLabel: "OUR PRODUCT",
+    subtitle: "Real-Time Blood Donor Coordination",
+    tags: "Emergency Response · Live Donor Tracking",
+    cta: "Explore Product →",
+    icon: HeartPulse,
+    x: 50,
+    y: 17,
+    mobileX: 50,
+    mobileY: 15.7,
+    zDepth: 18,
+    svgEnd: [500, 185],
+    svgPath: "M 500 350 L 500 185",
+    href: "raktmap",
+  },
 ];
+
+const MOBILE_STAGE_HEIGHT = 820;
 
 export function Gateway() {
   const sectionRef = useRef<HTMLElement>(null);
@@ -200,20 +197,26 @@ export function Gateway() {
     setSelectedNode(CAPABILITY_NODES[next]!.id);
   };
 
-  // Option 3: Calculate dynamic scale for exact 1000x700 desktop tree on mobile screens
+  // Fit the 1000px-wide mobile tree to its container. Observing the container (not the window)
+  // keeps it correct when the pinned section changes width after a resize or phone rotation.
   useEffect(() => {
+    const container = mobileContainerRef.current;
+    if (!container) return;
     const updateScale = () => {
-      if (mobileContainerRef.current) {
-        const w = mobileContainerRef.current.clientWidth;
-        // 1000px is the reference width of the desktop tree stage
-        const s = Math.min(0.72, Math.max(0.32, (w - 12) / 1000));
-        setMobileScale(s);
-      }
+      const w = container.clientWidth;
+      if (w > 0) setMobileScale(Math.min(0.72, (w - 16) / 1000));
     };
     updateScale();
-    window.addEventListener("resize", updateScale);
-    return () => window.removeEventListener("resize", updateScale);
+    const observer = new ResizeObserver(updateScale);
+    observer.observe(container);
+    return () => observer.disconnect();
   }, []);
+
+  // The tree's height follows its scale, so re-measure the pinned section after it changes
+  useEffect(() => {
+    const timer = setTimeout(() => motion().ScrollTrigger.refresh(), 250);
+    return () => clearTimeout(timer);
+  }, [mobileScale]);
 
   // Tiny Mouse-Parallax on Desktop Stage
   useEffect(() => {
@@ -226,8 +229,8 @@ export function Gateway() {
       return;
     const { gsap } = motion();
 
-    const rotX = gsap.quickTo(stage, "rotateX", { duration: 0.5, ease: "power2.out" });
-    const rotY = gsap.quickTo(stage, "rotateY", { duration: 0.5, ease: "power2.out" });
+    const rotX = gsap.quickTo(stage, "rotationX", { duration: 0.5, ease: "power2.out" });
+    const rotY = gsap.quickTo(stage, "rotationY", { duration: 0.5, ease: "power2.out" });
 
     const handleMouseMove = (e: MouseEvent) => {
       const rect = stage.getBoundingClientRect();
@@ -299,7 +302,12 @@ export function Gateway() {
       const pinTlMobile = g.timeline({
         scrollTrigger: {
           trigger: sectionRef.current,
-          start: "top top",
+          // On short screens, wait until the whole tree and info card are visible
+          start: () =>
+            (sectionRef.current?.offsetHeight ?? 0) > window.innerHeight
+              ? "bottom bottom"
+              : "top top",
+          invalidateOnRefresh: true,
           end: "+=120%",
           pin: true,
           pinSpacing: true,
@@ -338,7 +346,7 @@ export function Gateway() {
       id="ecosystem"
       ref={sectionRef}
       data-theme="navy"
-      className="relative bg-[#071B2F] text-white py-24 md:py-16 overflow-hidden min-h-screen flex flex-col justify-between"
+      className="relative bg-[#071B2F] text-white pt-24 pb-10 md:py-16 overflow-hidden min-h-screen flex flex-col justify-between"
     >
       {/* Background Architectural Mesh & Glow */}
       <div className="ambient-mesh absolute inset-0 opacity-45 pointer-events-none" />
@@ -484,15 +492,15 @@ export function Gateway() {
                     opacity: isClicked ? 1 : isAnyActive ? 0.75 : 1,
                   }}
                   className={`tree-node-card group absolute z-10 w-[232px] h-[134px] flex flex-col justify-between rounded-2xl border p-3 shadow-xl backdrop-blur-md transition-all duration-300 will-change-transform cursor-pointer ${isClicked
-                    ? "border-[#F7941D] bg-[#071B2F] shadow-[0_0_35px_rgba(247,148,29,0.5)] ring-2 ring-[#F7941D]"
-                    : "border-[#FB923C]/30 bg-[#0B2A4A]/80 hover:border-[#FB923C]/70 hover:scale-[1.02]"
+                      ? "border-[#F7941D] bg-[#071B2F] shadow-[0_0_35px_rgba(247,148,29,0.5)] ring-2 ring-[#F7941D]"
+                      : "border-[#FB923C]/30 bg-[#0B2A4A]/80 hover:border-[#FB923C]/70 hover:scale-[1.02]"
                     }`}
                 >
                   <div className="flex items-start gap-2.5 min-w-0">
                     <div
                       className={`flex size-8 shrink-0 items-center justify-center rounded-xl transition-colors ${isClicked
-                        ? "bg-[#F7941D] text-white shadow-[0_0_12px_rgba(247,148,29,0.7)]"
-                        : "bg-[#FB923C]/15 text-[#FB923C] group-hover:bg-[#FB923C] group-hover:text-[#071B2F]"
+                          ? "bg-[#F7941D] text-white shadow-[0_0_12px_rgba(247,148,29,0.7)]"
+                          : "bg-[#FB923C]/15 text-[#FB923C] group-hover:bg-[#FB923C] group-hover:text-[#071B2F]"
                         }`}
                     >
                       <Icon className="size-4" />
@@ -549,7 +557,7 @@ export function Gateway() {
         </div>
 
         {/* ============================================================== */}
-        {/* MOBILE OPTION 3: EXACT DESKTOP TREE SCALED VIEWPORT (<lg)      */}
+        {/* MOBILE TREE: SAME LAYOUT, LARGE COMPACT CARDS (<lg)            */}
         {/* ============================================================== */}
         <div className="lg:hidden mt-6 relative mx-auto w-full max-w-lg">
           {/* Auto-scaling Viewport Container */}
@@ -557,14 +565,14 @@ export function Gateway() {
             ref={mobileContainerRef}
             className="relative w-full rounded-3xl border border-white/10 bg-[#0B2A4A]/40 p-2 shadow-2xl backdrop-blur-xl overflow-hidden flex flex-col items-center"
           >
-            {/* Scaled 1000x700 Tree Stage - Identical Tree Architecture to Laptop */}
+            {/* Scaled 1000x820 tree stage; full details show in the card below */}
             <div
               style={{
                 width: 1000,
-                height: 700,
+                height: MOBILE_STAGE_HEIGHT,
                 transform: `scale(${mobileScale})`,
                 transformOrigin: "top center",
-                marginBottom: `-${Math.round(700 * (1 - mobileScale))}px`,
+                marginBottom: `-${Math.round(MOBILE_STAGE_HEIGHT * (1 - mobileScale))}px`,
               }}
               className="relative shrink-0 will-change-transform"
             >
@@ -600,7 +608,7 @@ export function Gateway() {
                         d={d}
                         fill="none"
                         stroke={lineColor}
-                        strokeWidth={isClicked ? 4 : 2}
+                        strokeWidth={isClicked ? 7 : 4}
                         strokeOpacity={isClicked ? 1 : 0.65}
                         strokeDasharray={450}
                         strokeDashoffset={0}
@@ -616,7 +624,7 @@ export function Gateway() {
                       <circle
                         cx={node.svgEnd[0]}
                         cy={node.svgEnd[1]}
-                        r={isClicked ? 7 : 4}
+                        r={isClicked ? 10 : 7}
                         fill={lineColor}
                         fillOpacity={isClicked ? 1 : 0.75}
                         className="transition-all duration-300"
@@ -632,8 +640,8 @@ export function Gateway() {
               {/* Central Nirmaan Innovations Hub Node */}
               <div className="tree-mobile-hub-node absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-20 will-change-transform">
                 <div className="absolute -inset-4 rounded-full bg-[#F7941D]/25 blur-xl animate-pulse" />
-                <div className="relative flex size-44 flex-col items-center justify-center rounded-full border-2 border-[#FB923C]/50 bg-[#071B2F] p-4 text-center shadow-2xl transition-all duration-300 hover:scale-105 hover:border-[#F7941D]">
-                  <div className="flex size-16 items-center justify-center rounded-full bg-white p-2.5 shadow-md border-2 border-white/90">
+                <div className="relative flex size-60 flex-col items-center justify-center rounded-full border-2 border-[#FB923C]/50 bg-[#071B2F] p-4 text-center shadow-2xl transition-all duration-300 hover:scale-105 hover:border-[#F7941D]">
+                  <div className="flex size-24 items-center justify-center rounded-full bg-white p-2.5 shadow-md border-2 border-white/90">
                     <img
                       src="/nirmaan-icon.png"
                       alt="Nirmaan Innovations"
@@ -641,90 +649,50 @@ export function Gateway() {
                     />
                   </div>
                   <div className="mt-2 text-center">
-                    <span className="font-display text-[11px] font-bold tracking-widest text-white uppercase block leading-tight">
+                    <span className="font-display text-[20px] font-bold tracking-widest text-white uppercase block leading-tight">
                       NIRMAAN
                     </span>
-                    <span className="font-display text-xs font-extrabold tracking-wider text-[#FB923C] block leading-tight">
+                    <span className="font-display text-[21px] font-extrabold tracking-wider text-[#FB923C] block leading-tight">
                       INNOVATIONS
                     </span>
                   </div>
                 </div>
               </div>
 
-              {/* 8 Capability Cards (Balanced Tree Layout - No Overlaps) */}
+              {/* Compact Capability Cards */}
               {CAPABILITY_NODES.map((node) => {
                 const Icon = node.icon;
                 const isClicked = activeNodeId === node.id;
 
                 return (
-                  <div
+                  <button
+                    type="button"
                     key={node.id}
                     onClick={() => setSelectedNode(node.id)}
+                    aria-label={node.title}
+                    aria-pressed={isClicked}
                     style={{
-                      left: `${node.x}%`,
-                      top: `${node.y}%`,
-                      transform: `translate(-50%, -50%) translateZ(${node.zDepth}px) scale(${isClicked ? 1.06 : 1})`,
+                      left: `${node.mobileX}%`,
+                      top: `${node.mobileY}%`,
+                      transform: "translate(-50%, -50%)",
                     }}
-                    className={`tree-mobile-node-card group absolute z-10 w-[232px] h-[134px] flex flex-col justify-between rounded-2xl border p-3 shadow-xl backdrop-blur-md transition-all duration-300 will-change-transform cursor-pointer touch-manipulation ${
+                    className={`tree-mobile-node-card absolute z-10 flex h-[176px] w-[286px] flex-col items-center justify-center gap-3 rounded-[36px] border-[3px] shadow-xl transition-colors duration-300 will-change-transform touch-manipulation ${
                       isClicked
-                        ? "border-[#F7941D] bg-[#071B2F] shadow-[0_0_35px_rgba(247,148,29,0.6)] ring-2 ring-[#F7941D]"
-                        : "border-[#FB923C]/35 bg-[#0B2A4A]/90 hover:border-[#FB923C]/70"
+                        ? "border-[#F7941D] bg-[#071B2F] shadow-[0_0_45px_rgba(247,148,29,0.5)]"
+                        : "border-[#FB923C]/35 bg-[#0B2A4A]"
                     }`}
                   >
-                    <div className="flex items-start gap-2.5 min-w-0">
-                      <div
-                        className={`flex size-8 shrink-0 items-center justify-center rounded-xl transition-colors ${
-                          isClicked
-                            ? "bg-[#F7941D] text-white shadow-[0_0_12px_rgba(247,148,29,0.7)]"
-                            : "bg-[#FB923C]/15 text-[#FB923C]"
-                        }`}
-                      >
-                        <Icon className="size-4" />
-                      </div>
-
-                      <div className="min-w-0 flex-1">
-                        <div className="flex items-center justify-between gap-1">
-                          <span
-                            className={`font-mono text-[9px] uppercase tracking-wider font-bold transition-colors ${
-                              isClicked ? "text-[#F7941D]" : "text-[#FB923C]"
-                            }`}
-                          >
-                            {node.num ? `${node.num} · ` : ""}
-                            {node.categoryLabel}
-                          </span>
-                          <ArrowUpRight className="size-3 text-white/50" />
-                        </div>
-
-                        <div className="h-[32px] flex items-center mt-0.5">
-                          <h4
-                            className={`font-display text-[12.5px] font-bold text-white transition-colors leading-tight line-clamp-2 ${
-                              isClicked ? "text-[#F7941D]" : ""
-                            }`}
-                          >
-                            {node.title}
-                          </h4>
-                        </div>
-
-                        <p className="mt-0.5 text-[10px] font-semibold text-white/95 leading-tight truncate">
-                          {node.subtitle}
-                        </p>
-
-                        <p className="mt-0.5 text-[8.5px] text-white/60 leading-tight truncate">
-                          {node.tags}
-                        </p>
-                      </div>
-                    </div>
-
-                    <div className="flex items-center justify-end border-t border-white/10 pt-1.5 text-[9.5px]">
-                      <span
-                        className={`font-semibold inline-flex items-center gap-1 ${
-                          isClicked ? "text-[#F7941D] underline" : "text-[#FB923C]"
-                        }`}
-                      >
-                        <span>{node.cta}</span>
-                      </span>
-                    </div>
-                  </div>
+                    <span
+                      className={`flex size-[72px] items-center justify-center rounded-[22px] transition-colors ${
+                        isClicked ? "bg-[#F7941D] text-white" : "bg-[#FB923C]/15 text-[#FB923C]"
+                      }`}
+                    >
+                      <Icon className="size-10" />
+                    </span>
+                    <span className="font-display text-[37px] font-bold leading-none text-white">
+                      {node.shortLabel}
+                    </span>
+                  </button>
                 );
               })}
             </div>
@@ -751,7 +719,8 @@ export function Gateway() {
                     </div>
                     <div>
                       <span className="font-mono text-[9.5px] sm:text-[10px] uppercase font-bold tracking-wider text-[#FB923C] block">
-                        {activeNode.num ? `${activeNode.num} · ` : ""}{activeNode.categoryLabel}
+                        {activeNode.num ? `${activeNode.num} · ` : ""}
+                        {activeNode.categoryLabel}
                       </span>
                       <h3 className="font-display text-sm sm:text-base font-bold text-white leading-tight">
                         {activeNode.title}

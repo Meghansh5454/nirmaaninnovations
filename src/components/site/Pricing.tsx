@@ -1,5 +1,5 @@
 import { useRef } from "react";
-import { useGsap, maskReveal, useMagnetic, EASE } from "@/lib/motion";
+import { useGsap, useMagnetic, EASE } from "@/lib/motion";
 import { Eyebrow } from "./Split";
 import { SplitReveal, Marquee } from "@/components/motion/MotionKit";
 import { scrollToId } from "./Shell";
@@ -32,8 +32,6 @@ export function Pricing() {
 
   useGsap(ref, (g, reduced) => {
     if (reduced) return;
-
-    maskReveal(g, ".prod-head .mw", ".prod-head");
 
     // Parallax shift on layered mockup screenshots
     const mm = g.matchMedia();
@@ -179,6 +177,8 @@ export function Pricing() {
                 <div className="relative size-full overflow-hidden rounded-xl bg-white flex items-center justify-center p-1 sm:p-2">
                   <img
                     src={raktmapImg}
+                    width={1024}
+                    height={576}
                     alt="RaktMap - Real-Time Blood Coordination Platform"
                     className="mockup-layer-raktmap max-h-full max-w-full object-contain rounded-lg will-change-transform"
                     loading="lazy"

@@ -3,10 +3,47 @@ import { useGsap, motion, prefersReduced } from "@/lib/motion";
 import { Arrow } from "./Split";
 import { scrollToId } from "./Shell";
 import heroVideo from "@/assets/hero-bg.mp4";
+import heroPoster from "@/assets/hero-bg-poster.jpg";
 
 // Hero Component — Cinematic video banner & entrance narrative
 export function Hero() {
   const ref = useRef<HTMLElement>(null);
+  const videoRef = useRef<HTMLVideoElement>(null);
+
+  // Preload the background video behind the preloader, then play it from the first frame
+  // when the preloader lifts
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video) return;
+    video.muted = true;
+    let started = false;
+
+    const play = () => {
+      if (started && video.paused) video.play().catch(() => {});
+    };
+    const start = () => {
+      if (started) return;
+      started = true;
+      video.currentTime = 0;
+      play();
+    };
+
+    window.addEventListener("nirmaan:preloader-complete", start);
+    // Retry if the browser blocked or delayed the first attempt
+    video.addEventListener("canplay", play);
+    window.addEventListener("pointerdown", play);
+
+    // No preloader on screen (returning from another page): start right away
+    if (!document.getElementById("nirmaan-preloader")) start();
+    const timer = setTimeout(start, 7000);
+
+    return () => {
+      window.removeEventListener("nirmaan:preloader-complete", start);
+      video.removeEventListener("canplay", play);
+      window.removeEventListener("pointerdown", play);
+      clearTimeout(timer);
+    };
+  }, []);
 
   // Synchronized entrance animation with Preloader
   useEffect(() => {
@@ -73,7 +110,9 @@ export function Hero() {
       {/* Full Background Video & Artwork */}
       <div className="pointer-events-none absolute inset-0 select-none overflow-hidden">
         <video
-          autoPlay
+          ref={videoRef}
+          poster={heroPoster}
+          preload="auto"
           loop
           muted
           playsInline

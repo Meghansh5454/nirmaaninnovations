@@ -121,6 +121,8 @@ export function About() {
                 <img
                   src={aboutImg}
                   alt="Nirmaan Innovations Core Team - Ekta, Hasti, Meghansh"
+                  width={1024}
+                  height={682}
                   className="h-auto w-full rounded-xl object-cover"
                   loading="lazy"
                 />

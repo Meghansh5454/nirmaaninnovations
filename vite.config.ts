@@ -5,8 +5,8 @@
 //     React/TanStack dedupe, error logger plugins, and sandbox detection (port/host/strictPort).
 // You can pass additional config via defineConfig({ vite: { ... }, etc... }) if needed.
 // Ensure Nitro builds with node-server preset for standalone Node.js hosting (e.g. aaPanel/VPS)
-if (!process.env.NITRO_PRESET) {
-  process.env.NITRO_PRESET = "node-server";
+if (!process.env["NITRO_PRESET"]) {
+  process.env["NITRO_PRESET"] = "node-server";
 }
 
 import { defineConfig } from "@lovable.dev/vite-tanstack-config";

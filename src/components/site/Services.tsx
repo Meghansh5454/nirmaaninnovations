@@ -56,7 +56,7 @@ const SERVICES: ServiceItem[] = [
 
 function getHeroPreview(v: string): string {
   if (v === "web") return webPreview || "/assets/services/services-web.jpg";
-  if (v === "app") return appPreview || "/assets/services/services-app.png" || "/services-app.png";
+  if (v === "app") return appPreview || "/assets/services/services-app.png";
   if (v === "whatsapp") return whatsappPreview || "/assets/services/services-whatsapp.jpg";
   if (v === "custom") return customPreview || "/assets/services/services-custom.jpg";
   return marketingPreview || "/assets/services/services-marketing.jpg";
@@ -140,7 +140,7 @@ export function Services() {
             if (!isManualClick.current) {
               const idx = Math.min(
                 SERVICES.length - 1,
-                Math.floor(self.progress * SERVICES.length)
+                Math.floor(self.progress * SERVICES.length),
               );
               if (activeRef.current !== idx) {
                 activeRef.current = idx;
@@ -314,10 +314,11 @@ export function Services() {
                     type="button"
                     onClick={() => goToService(i)}
                     aria-label={`Jump to capability 0${i + 1}`}
-                    className={`h-1.5 rounded-full transition-all duration-300 ${active === i
-                      ? "w-5 bg-[#EE851A]"
-                      : "w-1.5 bg-[#071B2F]/20 hover:bg-[#071B2F]/40"
-                      }`}
+                    className={`h-1.5 rounded-full transition-all duration-300 ${
+                      active === i
+                        ? "w-5 bg-[#EE851A]"
+                        : "w-1.5 bg-[#071B2F]/20 hover:bg-[#071B2F]/40"
+                    }`}
                   />
                 ))}
               </div>
@@ -397,13 +398,15 @@ export function Services() {
                       handleServiceSelect(i);
                     }
                   }}
-                  className={`group flex items-start gap-4 xl:gap-5 py-3 xl:py-4 px-3.5 rounded-2xl transition-all duration-300 cursor-pointer focus:outline-none ${isActive ? "bg-[#FAF4EE]/70 shadow-xs" : "hover:bg-slate-50/60"
-                    }`}
+                  className={`group flex items-start gap-4 xl:gap-5 py-3 xl:py-4 px-3.5 rounded-2xl transition-all duration-300 cursor-pointer focus:outline-none ${
+                    isActive ? "bg-[#FAF4EE]/70 shadow-xs" : "hover:bg-slate-50/60"
+                  }`}
                 >
                   {/* Service Number */}
                   <span
-                    className={`mt-1 font-mono text-xs xl:text-sm font-bold transition-colors duration-300 ${isActive ? "text-[#EE851A]" : "text-slate-400 group-hover:text-slate-600"
-                      }`}
+                    className={`mt-1 font-mono text-xs xl:text-sm font-bold transition-colors duration-300 ${
+                      isActive ? "text-[#EE851A]" : "text-slate-400 group-hover:text-slate-600"
+                    }`}
                   >
                     {s.num}
                   </span>
@@ -411,18 +414,22 @@ export function Services() {
                   {/* Service Title & Expandable Description */}
                   <div className="flex-1 min-w-0">
                     <span
-                      className={`block font-display text-lg xl:text-xl 2xl:text-2xl font-bold leading-tight transition-all duration-300 ${isActive
+                      className={`block font-display text-lg xl:text-xl 2xl:text-2xl font-bold leading-tight transition-all duration-300 ${
+                        isActive
                           ? "text-[#071B2F] translate-x-1"
                           : "text-[#071B2F]/70 group-hover:text-[#071B2F]"
-                        }`}
+                      }`}
                     >
                       {s.t}
                     </span>
 
                     {/* Expandable Description */}
                     <div
-                      className={`grid transition-all duration-300 ease-out overflow-hidden ${isActive ? "grid-rows-[1fr] opacity-100 mt-2" : "grid-rows-[0fr] opacity-0 mt-0"
-                        }`}
+                      className={`grid transition-all duration-300 ease-out overflow-hidden ${
+                        isActive
+                          ? "grid-rows-[1fr] opacity-100 mt-2"
+                          : "grid-rows-[0fr] opacity-0 mt-0"
+                      }`}
                     >
                       <div className="overflow-hidden">
                         <p className="text-xs xl:text-sm text-slate-600 leading-relaxed max-w-xl">
@@ -434,10 +441,11 @@ export function Services() {
 
                   {/* Arrow Action Indicator */}
                   <span
-                    className={`mt-1 grid size-8 xl:size-9 shrink-0 place-items-center rounded-full border transition-all duration-300 ${isActive
+                    className={`mt-1 grid size-8 xl:size-9 shrink-0 place-items-center rounded-full border transition-all duration-300 ${
+                      isActive
                         ? "-rotate-45 border-[#EE851A] bg-[#EE851A] text-white shadow-sm scale-105"
                         : "border-slate-200 text-slate-400 group-hover:border-[#071B2F] group-hover:text-[#071B2F]"
-                      }`}
+                    }`}
                   >
                     <Arrow className="size-3.5 xl:size-4" />
                   </span>

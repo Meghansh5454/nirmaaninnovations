@@ -83,10 +83,7 @@ export function Preloader() {
 
       const handleTimeUpdate = () => {
         if (video.duration && !isNaN(video.duration)) {
-          const pct = Math.min(
-            100,
-            Math.max(0, (video.currentTime / video.duration) * 100)
-          );
+          const pct = Math.min(100, Math.max(0, (video.currentTime / video.duration) * 100));
           setProgress(pct);
         }
       };

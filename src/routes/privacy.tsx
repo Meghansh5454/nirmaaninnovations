@@ -69,7 +69,7 @@ function PrivacyPolicy() {
             <ul className="list-disc pl-5 space-y-2 text-white/70">
               <li>
                 <strong className="text-white">Contact Information:</strong> Name, work email
-                address, company details, and inquiry briefs submitted through our initiation form.
+                address, phone number, company details, and inquiry briefs submitted through our initiation form.
               </li>
               <li>
                 <strong className="text-white">Technical & Usage Data:</strong> Anonymized metrics
